@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Days Left</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8e0ea;
+      --accent: #2563eb;
+      --accent-soft: #e8f0ff;
+      --danger: #b42318;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.04);
+    }
+
+    .hero p, .muted, .status {
+      color: var(--muted);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .highlight {
+      background: var(--accent-soft);
+      border: 1px solid #c8dbff;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .label {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .big {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .days-left {
+      margin: 0;
+      font-size: 3rem;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    input[type="date"] {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      background: white;
+    }
+
+    button {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .secondary {
+      background: #344054;
+      margin-top: 10px;
+    }
+
+    .divider {
+      align-self: center;
+      justify-self: center;
+      color: var(--muted);
+      font-weight: 700;
+      padding-bottom: 10px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .date-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .date-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+
+    .date-item button {
+      background: #fee4e2;
+      color: var(--danger);
+      padding: 8px 10px;
+    }
+
+    code {
+      background: #eef2f6;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 800px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .divider { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>School Days Left</h1>
+      <p>
+        This counts how many school days are left by skipping weekends, school holidays,
+        breaks, and any extra days you say you are missing.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="result-grid">
+        <div>
+          <p class="label">Today</p>
+          <p class="big" id="todayText">—</p>
+        </div>
+
+        <div>
+          <p class="label">Last Day of School</p>
+          <p class="big" id="lastDayText">—</p>
+        </div>
+
+        <div class="highlight">
+          <p class="label">School Days Left</p>
+          <p class="days-left" id="daysLeft">—</p>
+        </div>
+      </div>
+      <p class="status" id="statusText"></p>
+    </section>
+
+    <section class="card">
+      <h2>Add Days You Will Miss</h2>
+      <p class="muted">
+        You can add one day or a whole range of days. These are saved in your browser.
+      </p>
+
+      <form id="absenceForm" class="form-grid">
+        <label>
+          Single day
+          <input type="date" id="singleDate" />
+        </label>
+
+        <div class="divider">or</div>
+
+        <label>
+          Start date
+          <input type="date" id="rangeStart" />
+        </label>
+
+        <label>
+          End date
+          <input type="date" id="rangeEnd" />
+        </label>
+
+        <button type="submit">Add Missing Day(s)</button>
+      </form>
+    </section>
+
+    <section class="card two-col">
+      <div>
+        <h2>School No-School Dates</h2>
+        <p class="muted">
+          These are built in from the school calendar.
+        </p>
+        <ul id="calendarDatesList" class="date-list"></ul>
+      </div>
+
+      <div>
+        <h2>Your Extra Missed Days</h2>
+        <p class="muted">
+          These are the extra dates you added yourself.
+        </p>
+        <ul id="customDatesList" class="date-list"></ul>
+        <button id="clearCustomDatesBtn" class="secondary" type="button">Clear All Custom Dates</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Grade Setting</h2>
+      <p class="muted">
+        Nov 7 is only marked no-school for K–8 in the PDF.
+      </p>
+      <label style="display:flex; flex-direction:row; align-items:center; gap:10px; font-weight:600;">
+        <input type="checkbox" id="includeK8OnlyDate" />
+        I am in K–8, so include Nov 7 as a no-school day
+      </label>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "school-days-left-custom-dates";
+    const K8_KEY = "school-days-left-k8-toggle";
+
+    const SCHOOL_CALENDAR = {
+      schoolName: "Solon City Schools",
+      lastDayOfSchool: "2026-06-04",
+      noSchoolDates: [
+        "2025-09-01", // Labor Day
+        "2025-09-23", // Rosh Hashana
+        "2025-10-02", // Yom Kippur
+        "2025-10-20", // Diwali - Teacher Prof Day
+        // "2025-11-07", // Conferences No School K-8 only
+        "2025-11-26",
+        "2025-11-27",
+        "2025-11-28",
+        "2025-12-22",
+        "2025-12-23",
+        "2025-12-24",
+        "2025-12-25",
+        "2025-12-26",
+        "2025-12-29",
+        "2025-12-30",
+        "2025-12-31",
+        "2026-01-01",
+        "2026-01-02",
+        "2026-01-05", // Teacher Prof Day
+        "2026-01-19", // MLK Day
+        "2026-02-16", // Presidents Day
+        "2026-02-17", // Lunar New Year - Teacher Prof Day
+        "2026-03-20", // Eid al-Fitr - Teacher Prof Day
+        "2026-03-23",
+        "2026-03-24",
+        "2026-03-25",
+        "2026-03-26",
+        "2026-03-27",
+        "2026-04-03", // Good Friday
+        "2026-05-25", // Memorial Day
+        "2026-05-27"  // Eid al-Adha - Teacher Prof Day
+      ],
+      k8OnlyNoSchoolDates: [
+        "2025-11-07"
+      ]
+    };
+
+    function parseLocalDate(dateStr) {
+      const [year, month, day] = dateStr.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function toDateInputValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(dateStr) {
+      return parseLocalDate(dateStr).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    function isWeekend(dateObj) {
+      const day = dateObj.getDay();
+      return day === 0 || day === 6;
+    }
+
+    function expandDateRange(startStr, endStr) {
+      const dates = [];
+      let current = parseLocalDate(startStr);
+      const end = parseLocalDate(endStr);
+
+      if (current > end) return dates;
+
+      while (current <= end) {
+        dates.push(toDateInputValue(current));
+        current.setDate(current.getDate() + 1);
+      }
+
+      return dates;
+    }
+
+    function getCustomDates() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(stored) ? stored : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomDates(dates) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set(dates)].sort()));
+    }
+
+    function isK8Selected() {
+      return localStorage.getItem(K8_KEY) === "true";
+    }
+
+    function setK8Selected(value) {
+      localStorage.setItem(K8_KEY, String(value));
+    }
+
+    function getCalendarNoSchoolDates() {
+      const base = [...SCHOOL_CALENDAR.noSchoolDates];
+      if (isK8Selected()) {
+        base.push(...SCHOOL_CALENDAR.k8OnlyNoSchoolDates);
+      }
+      return [...new Set(base)].sort();
+    }
+
+    function getAllExcludedDates() {
+      return new Set([
+        ...getCalendarNoSchoolDates(),
+        ...getCustomDates()
+      ]);
+    }
+
+    function countSchoolDaysLeft() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const lastDay = parseLocalDate(SCHOOL_CALENDAR.lastDayOfSchool);
+      const excludedDates = getAllExcludedDates();
+
+      if (today > lastDay) {
+        return {
+          count: 0,
+          message: "The school year looks finished already."
+        };
+      }
+
+      let count = 0;
+      const cursor = new Date(today);
+
+      while (cursor <= lastDay) {
+        const dateStr = toDateInputValue(cursor);
+        if (!isWeekend(cursor) && !excludedDates.has(dateStr)) {
+          count++;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      return {
+        count,
+        message: "This includes today if today is a school day."
+      };
+    }
+
+    function renderSummary() {
+      const today = new Date();
+      document.getElementById("todayText").textContent = today.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      document.getElementById("lastDayText").textContent =
+        formatDate(SCHOOL_CALENDAR.lastDayOfSchool);
+
+      const result = countSchoolDaysLeft();
+      document.getElementById("daysLeft").textContent = result.count;
+      document.getElementById("statusText").textContent = result.message;
+    }
+
+    function renderCalendarDates() {
+      const list = document.getElementById("calendarDatesList");
+      list.innerHTML = "";
+
+      const dates = getCalendarNoSchoolDates();
+
+      for (const dateStr of dates) {
+        const item = document.createElement("li");
+        item.className = "date-item";
+        item.textContent = formatDate(dateStr);
+        list.appendChild(item);
+      }
+    }
+
+    function removeCustomDate(dateStr) {
+      const updated = getCustomDates().filter(d => d !== dateStr);
+      saveCustomDates(updated);
+      renderAll();
+    }
+
+    function renderCustomDates() {
+      const list = document.getElementById("customDatesList");
+      list.innerHTML = "";
+
+      const dates = getCustomDates().slice().sort();
+
+      if (dates.length === 0) {
+        const item = document.createElement("li");
+        item.className = "date-item";
+        item.textContent = "No custom missed days added.";
+        list.appendChild(item);
+        return;
+      }
+
+      for (const dateStr of dates) {
+        const item = document.createElement("li");
+        item.className = "date-item";
+
+        const label = document.createElement("span");
+        label.textContent = formatDate(dateStr);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Remove";
+        button.addEventListener("click", () => removeCustomDate(dateStr));
+
+        item.appendChild(label);
+        item.appendChild(button);
+        list.appendChild(item);
+      }
+    }
+
+    function addDates(datesToAdd) {
+      const merged = [...new Set([...getCustomDates(), ...datesToAdd])].sort();
+      saveCustomDates(merged);
+      renderAll();
+    }
+
+    function handleAbsenceFormSubmit(event) {
+      event.preventDefault();
+
+      const singleDate = document.getElementById("singleDate").value;
+      const rangeStart = document.getElementById("rangeStart").value;
+      const rangeEnd = document.getElementById("rangeEnd").value;
+
+      if (singleDate) {
+        addDates([singleDate]);
+        event.target.reset();
+        return;
+      }
+
+      if (rangeStart && rangeEnd) {
+        const rangeDates = expandDateRange(rangeStart, rangeEnd);
+        if (rangeDates.length === 0) {
+          alert("End date must be the same as or after the start date.");
+          return;
+        }
+        addDates(rangeDates);
+        event.target.reset();
+        return;
+      }
+
+      alert("Choose one single day, or choose both a start and end date.");
+    }
+
+    function clearCustomDates() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+    }
+
+    function setupK8Toggle() {
+      const checkbox = document.getElementById("includeK8OnlyDate");
+      checkbox.checked = isK8Selected();
+
+      checkbox.addEventListener("change", () => {
+        setK8Selected(checkbox.checked);
+        renderAll();
+      });
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderCalendarDates();
+      renderCustomDates();
+    }
+
+    document.getElementById("absenceForm").addEventListener("submit", handleAbsenceFormSubmit);
+    document.getElementById("clearCustomDatesBtn").addEventListener("click", clearCustomDates);
+
+    setupK8Toggle();
+    renderAll();
+  </script>
+</body>
+</html>
